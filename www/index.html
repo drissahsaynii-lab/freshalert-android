@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FreshAlert</title>
+<meta name="description" content="Houd bij wanneer je producten vervallen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE: a friendly shipped consumer app, calm and quick to scan.
+   IDEA: the fridge door: every product is a label with a traffic-light status.
+   PICTURE: the working list itself, each row led by a big coloured day count.
+   COLOUR and TYPE: the pitch deck palette: warm off-white, sky and teal-blue glow, navy titles; traffic colours for status only; Figtree.
+   LAYOUT: phone first: header with counts, add form, list. Wide: form left, list right. */
+:root{color-scheme:light;
+--bg:#f4f1ee;--card:#ffffff;--ink:#1f3f5c;--mute:#5a7186;--line:#d6e4ea;--soft:#e6f0f2;
+--brand:#3a7fa5;--brand-d:#2f6a8c;--navy:#1f4e79;--sky:#a1ced7;--mid:#62abc2;
+--g:#1f8a55;--gbg:#e2f4ea;--o:#b8600a;--obg:#fdeedd;--r:#c23b30;--rbg:#fbe4e1}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(520px 420px at 100% 0%,rgba(98,171,194,.55),rgba(98,171,194,0) 70%),radial-gradient(480px 420px at 0% 30%,rgba(161,206,215,.45),rgba(161,206,215,0) 70%),var(--bg);background-repeat:no-repeat;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:transparent;color:var(--navy);padding:calc(22px + env(safe-area-inset-top)) max(5vw,16px,env(safe-area-inset-right)) 26px max(5vw,16px,env(safe-area-inset-left))}
+.top{max-width:1100px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+h1{margin:0;font-size:clamp(32px,6vw,46px);line-height:1.02;font-weight:800;letter-spacing:-.02em;color:var(--navy)}
+.tag{margin:4px 0 0;color:var(--navy);opacity:.8;font-size:16px}
+.counts{display:flex;gap:8px;flex-wrap:wrap}
+.cnt{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid transparent;background:rgba(255,255,255,.75);color:var(--navy);font:600 15px Figtree,sans-serif;cursor:pointer;box-shadow:0 1px 3px rgba(31,78,121,.08)}
+.cnt b{font-size:20px}.cnt[aria-pressed=true]{border-color:var(--brand);background:#fff}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.d-g{background:#2fb36f}.d-o{background:#f39a3a}.d-r{background:#e5564b}
+main{max-width:1100px;margin:0 auto;padding:22px max(5vw,16px) 60px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 2px 10px rgba(31,78,121,.06)}
+h2{margin:0 0 14px;font-size:20px;line-height:1.2;color:var(--navy)}
+label{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+input,select{width:100%;min-height:46px;font:16px Figtree,sans-serif;color:var(--ink);background:#fbfaf8;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:var(--soft);color:var(--navy);font:500 15px Figtree,sans-serif;cursor:pointer}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.btn{min-height:48px;width:100%;margin-top:18px;border:0;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--mid));color:#fff;font:700 16px Figtree,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);margin-top:8px}
+.err{color:var(--r);font-size:14px;margin:8px 0 0;min-height:0}
+.alert{display:none;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:var(--obg);color:var(--ink);border:1.5px solid var(--o);font-weight:500}
+.alert.red{background:var(--rbg);border-color:var(--r)}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px 12px 12px;box-shadow:0 2px 8px rgba(31,78,121,.05)}
+.days{border-radius:12px;padding:8px 4px;text-align:center;line-height:1.05}
+.days b{display:block;font-size:26px;font-weight:800}.days span{font-size:12px;font-weight:600}
+.s-g .days{background:var(--gbg);color:var(--g)}.s-o .days{background:var(--obg);color:var(--o)}.s-r .days{background:var(--rbg);color:var(--r)}
+.name{font-weight:700;font-size:17px;overflow-wrap:anywhere;color:var(--navy)}
+.meta{color:var(--mute);font-size:14px}
+.st{font-weight:600}.s-g .st{color:var(--g)}.s-o .st{color:var(--o)}.s-r .st{color:var(--r)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ib{min-height:44px;min-width:44px;padding:0 10px;border-radius:10px;border:0;background:var(--soft);color:var(--navy);font:600 14px Figtree,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ib svg{width:18px;height:18px}
+@media(max-width:520px){.item{grid-template-columns:64px minmax(0,1fr)}.acts{grid-column:1/-1;justify-content:stretch}.acts .ib{flex:1}.days b{font-size:22px}}
+.empty{text-align:center;padding:40px 20px;color:var(--mute)}
+.empty svg{width:120px;height:120px;margin-bottom:10px}
+.stats{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stat{border-radius:14px;padding:12px;background:var(--soft)}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--brand)}.stat span{font-size:14px;color:var(--mute)}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.lh h2{margin:0}
+.store{font-size:13px;color:var(--mute)}
+.notif{margin-top:16px;border-radius:14px;background:var(--soft);padding:14px}
+.notif h3{margin:0 0 4px;font-size:17px;color:var(--navy)}
+.notif p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.notif .on{color:var(--g);font-weight:600}.notif .off{color:var(--r);font-weight:600}
+.notif .btn{margin-top:10px;min-height:46px}
+.notif label{margin-top:4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(140%);background:var(--navy);color:#fff;padding:10px 10px 10px 16px;border-radius:14px;display:flex;gap:12px;align-items:center;transition:transform .25s,visibility .25s;visibility:hidden;max-width:calc(100vw - 32px);z-index:5}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+.toast button{min-height:40px;border:0;border-radius:10px;background:#fff;color:var(--navy);font:700 15px Figtree,sans-serif;padding:0 14px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div><h1>FreshAlert</h1><p class="tag">Geef je producten in, zie in één oogopslag wat eerst op moet.</p></div>
+  <div class="counts" id="counts" aria-label="Filter op status">
+    <button class="cnt" data-f="r" aria-pressed="false"><span class="dot d-r"></span><b id="nr">0</b> vervallen of vandaag</button>
+    <button class="cnt" data-f="o" aria-pressed="false"><span class="dot d-o"></span><b id="no">0</b> bijna</button>
+    <button class="cnt" data-f="g" aria-pressed="false"><span class="dot d-g"></span><b id="ng">0</b> goed</button>
+  </div>
+</div></header>
+<main>
+  <section class="card" aria-labelledby="ft">
+    <h2 id="ft">Product toevoegen</h2>
+    <form id="form" novalidate>
+      <label for="pn">Product</label>
+      <input id="pn" autocomplete="off" placeholder="bv. Yoghurt" maxlength="60">
+      <label for="pd">Vervaldatum</label>
+      <input id="pd" type="date">
+      <div class="quick" id="quick">
+        <button type="button" class="chip" data-d="1">Morgen</button>
+        <button type="button" class="chip" data-d="3">+3 dagen</button>
+        <button type="button" class="chip" data-d="7">+1 week</button>
+        <button type="button" class="chip" data-d="14">+2 weken</button>
+      </div>
+      <div class="row2">
+        <div><label for="pp">Waar</label>
+          <select id="pp"><option>Koelkast</option><option>Diepvries</option><option>Kast</option></select></div>
+        <div><label for="pw">Oranje vanaf</label>
+          <select id="pw"><option value="1">1 dag vooraf</option><option value="2">2 dagen vooraf</option><option value="3" selected>3 dagen vooraf</option><option value="5">5 dagen vooraf</option><option value="7">1 week vooraf</option></select></div>
+      </div>
+      <p class="hint">Groen: nog goed. Oranje: binnenkort opgebruiken. Rood: vervalt vandaag of is vervallen.</p>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" id="save" type="submit">Toevoegen</button>
+      <button class="btn ghost" id="cancel" type="button" hidden>Annuleren</button>
+    </form>
+    <div class="stats">
+      <div class="stat"><b id="su">0</b><span>opgebruikt op tijd</span></div>
+      <div class="stat"><b id="sw">0</b><span>weggegooid</span></div>
+    </div>
+    <div class="notif" id="notif" hidden>
+      <h3>Meldingen</h3>
+      <p id="nstate">Meldingen controleren…</p>
+      <label for="nh">Melding sturen om</label>
+      <select id="nh"><option value="8">08:00</option><option value="9" selected>09:00</option><option value="12">12:00</option><option value="18">18:00</option><option value="20">20:00</option></select>
+      <button class="btn" id="non" type="button">Meldingen aanzetten</button>
+      <button class="btn ghost" id="ntest" type="button">Test-melding over 5 seconden</button>
+    </div>
+  </section>
+  <section aria-labelledby="lt">
+    <div class="alert" id="alert" role="status"></div>
+    <div class="lh"><h2 id="lt">Mijn producten</h2><span class="store" id="store">Laden…</span></div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">Ongedaan maken</button></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const daysLeft=s=>Math.round((parse(s)-today())/864e5);
+const fmt=s=>parse(s).toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'short'});
+const status=p=>{const n=daysLeft(p.date);return n<=0?'r':n<=(+p.warn||3)?'o':'g'};
+const label=n=>n<0?(n===-1?'1 dag over datum':(-n)+' dagen over datum'):n===0?'Vervalt vandaag':n===1?'Vervalt morgen':'Nog '+n+' dagen';
+const ICON={ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+bin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',
+edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>'};
+
+let items=[],stats={used:0,waste:0},filter=null,editing=null,db=null,col=null,statRef=null,last=null;
+
+/* storage: per-person db when available, else this browser only */
+const LS='freshalert-v1';
+const lsLoad=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'{}');items=v.items||[];stats=v.stats||stats}catch(e){}};
+const lsSave=()=>{try{localStorage.setItem(LS,JSON.stringify({items,stats}))}catch(e){};if(typeof reschedule==='function')reschedule()};
+async function put(p){if(col){await col.doc(p.id).set(p)}else{const i=items.findIndex(x=>x.id===p.id);i<0?items.push(p):items[i]=p;lsSave();render()}}
+async function del(id){if(col){await col.doc(id).delete()}else{items=items.filter(x=>x.id!==id);lsSave();render()}}
+async function bump(k){stats={...stats,[k]:(stats[k]||0)+1};if(statRef){await statRef.set(stats)}else{lsSave();render()}}
+
+function render(){
+  const sorted=[...items].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const c={r:0,o:0,g:0};sorted.forEach(p=>c[status(p)]++);
+  $('#nr').textContent=c.r;$('#no').textContent=c.o;$('#ng').textContent=c.g;
+  document.querySelectorAll('.cnt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filter)));
+  $('#su').textContent=stats.used||0;$('#sw').textContent=stats.waste||0;
+  const al=$('#alert');
+  if(c.r||c.o){al.style.display='block';al.className='alert'+(c.r?' red':'');
+    al.textContent=(c.r?c.r+(c.r===1?' product vervalt vandaag of is vervallen':' producten vervallen vandaag of zijn vervallen'):'')+(c.r&&c.o?', ':'')+(c.o?c.o+(c.o===1?' product vervalt binnenkort':' producten vervallen binnenkort'):'')+'. Gebruik ze eerst.'}
+  else al.style.display='none';
+  const shown=filter?sorted.filter(p=>status(p)===filter):sorted;
+  const L=$('#list');
+  if(!sorted.length){L.innerHTML='<div class="empty card"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="30" y="10" width="60" height="100" rx="10" fill="var(--soft)" stroke="var(--sky)" stroke-width="3"/><path d="M30 46h60" stroke="var(--sky)" stroke-width="3"/><rect x="38" y="24" width="4" height="14" rx="2" fill="var(--mid)"/><rect x="38" y="56" width="4" height="18" rx="2" fill="var(--mid)"/><circle cx="52" cy="90" r="5" fill="#2fb36f"/><circle cx="64" cy="90" r="5" fill="#f39a3a"/><circle cx="76" cy="90" r="5" fill="#e5564b"/></svg><p><b>Nog geen producten.</b><br>Voeg je eerste product toe met het formulier.</p></div>';return}
+  if(!shown.length){L.innerHTML='<div class="empty card"><p>Geen producten met deze kleur. Tik nog eens op het filter om alles te zien.</p></div>';return}
+  L.innerHTML=shown.map(p=>{const s=status(p),n=daysLeft(p.date);
+    const big=n<0?'−'+(-n):String(n),unit=Math.abs(n)===1?'dag':'dagen';
+    return `<article class="item s-${s}"><div class="days" aria-hidden="true"><b>${big}</b><span>${n<0?'te laat':unit}</span></div>
+    <div><div class="name">${esc(p.name)}</div><div class="meta"><span class="st">${label(n)}</span> · ${esc(fmt(p.date))} · ${esc(p.place||'')}</div></div>
+    <div class="acts"><button class="ib" data-a="used" data-id="${esc(p.id)}" aria-label="${esc(p.name)} opgebruikt">${ICON.ok}Op</button>
+    <button class="ib" data-a="waste" data-id="${esc(p.id)}" aria-label="${esc(p.name)} weggegooid">${ICON.bin}Weg</button>
+    <button class="ib" data-a="edit" data-id="${esc(p.id)}" aria-label="${esc(p.name)} aanpassen">${ICON.edit}</button></div></article>`}).join('');
+}
+
+function resetForm(){editing=null;$('#form').reset();$('#pw').value='3';$('#save').textContent='Toevoegen';$('#ft').textContent='Product toevoegen';$('#cancel').hidden=true;$('#err').textContent=''}
+$('#quick').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const d=today();d.setDate(d.getDate()+(+b.dataset.d));$('#pd').value=ymd(d)});
+$('#cancel').addEventListener('click',resetForm);
+$('#form').addEventListener('submit',async e=>{e.preventDefault();
+  const name=$('#pn').value.trim(),date=$('#pd').value;
+  if(!name){$('#err').textContent='Geef een productnaam in.';$('#pn').focus();return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){$('#err').textContent='Kies een vervaldatum.';$('#pd').focus();return}
+  const p={id:editing||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,date,place:$('#pp').value,warn:+$('#pw').value,added:editing?(items.find(x=>x.id===editing)||{}).added||ymd(today()):ymd(today())};
+  $('#save').disabled=true;
+  try{await put(p);resetForm();$('#pn').focus()}catch(err){$('#err').textContent='Opslaan lukte niet. Probeer opnieuw.'}
+  $('#save').disabled=false});
+$('#counts').addEventListener('click',e=>{const b=e.target.closest('.cnt');if(!b)return;filter=filter===b.dataset.f?null:b.dataset.f;render()});
+
+let tt=null;
+function toast(msg,undo){$('#undo').hidden=!undo;$('#tmsg').textContent=msg;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),6000)}
+$('#undo').addEventListener('click',async()=>{if(!last)return;const l=last;last=null;$('#toast').classList.remove('on');
+  stats={...stats,[l.k]:Math.max(0,(stats[l.k]||0)-1)};try{if(statRef)await statRef.set(stats);else lsSave();await put(l.p)}catch(e){}render()});
+$('#list').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const p=items.find(x=>x.id===b.dataset.id);if(!p)return;
+  if(b.dataset.a==='edit'){editing=p.id;$('#pn').value=p.name;$('#pd').value=p.date;$('#pp').value=p.place||'Koelkast';$('#pw').value=String(p.warn||3);
+    $('#save').textContent='Wijzigingen opslaan';$('#ft').textContent='Product aanpassen';$('#cancel').hidden=false;$('#pn').focus();$('#form').scrollIntoView({block:'start'});return}
+  const k=b.dataset.a==='used'?'used':'waste';b.disabled=true;
+  try{await del(p.id);await bump(k);last={p,k};toast(p.name+(k==='used'?' opgebruikt. Goed bezig!':' weggegooid.'),true)}catch(err){b.disabled=false}});
+
+/* start */
+
+/* phone notifications (Android app) */
+const LN=(()=>{try{const C=window.Capacitor;if(!C||!C.isNativePlatform||!C.isNativePlatform())return null;return (C.Plugins&&C.Plugins.LocalNotifications)||C.registerPlugin('LocalNotifications')}catch(e){return null}})();
+const SK='freshalert-settings';
+let hour=9;try{hour=+(JSON.parse(localStorage.getItem(SK)||'{}').hour)||9}catch(e){}
+const hid=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return (h>>>0)&0x1fffffff};
+let granted=false,rsT=null;
+async function nState(){
+  if(!LN)return;
+  try{const r=await LN.checkPermissions();granted=r.display==='granted'}catch(e){granted=false}
+  $('#nstate').innerHTML=granted?'<span class="on">Meldingen staan aan.</span> Je krijgt een melding wanneer een product oranje wordt, de dag ervoor en op de vervaldag.':'<span class="off">Meldingen staan uit.</span> Zet ze aan om een seintje te krijgen voor je producten vervallen.';
+  $('#non').hidden=granted;$('#ntest').hidden=!granted;
+}
+async function askPermission(){
+  if(!LN)return false;
+  try{const r=await LN.requestPermissions();granted=r.display==='granted'}catch(e){granted=false}
+  await nState();reschedule();return granted;
+}
+function reschedule(){clearTimeout(rsT);rsT=setTimeout(doSchedule,400)}
+async function doSchedule(){
+  if(!LN||!granted)return;
+  try{
+    const pend=await LN.getPending();
+    const old=(pend&&pend.notifications||[]).filter(n=>n.id!==1).map(n=>({id:n.id}));
+    if(old.length)await LN.cancel({notifications:old});
+    const now=new Date(),list=[];
+    for(const p of items){
+      const w=+p.warn||3,base=parse(p.date),id=hid(p.id)*3+10;
+      const at=d=>{const x=new Date(base);x.setDate(x.getDate()-d);x.setHours(hour,0,0,0);return x};
+      const plan=[[w,id,'Bijna vervallen: '+p.name,p.name+' vervalt over '+w+(w===1?' dag':' dagen')+' ('+fmt(p.date)+'). Gebruik het eerst.'],
+                  [1,id+1,p.name+' vervalt morgen',p.name+' vervalt morgen. Gebruik het vandaag of morgen.'],
+                  [0,id+2,p.name+' vervalt vandaag',p.name+' vervalt vandaag. Gebruik het nu of kijk of het nog goed is.']];
+      const seen=new Set();
+      for(const [d,nid,title,body] of plan){
+        if(seen.has(d))continue;seen.add(d);
+        const t=at(d);if(t>now)list.push({id:nid,title,body,schedule:{at:t,allowWhileIdle:true}});
+      }
+    }
+    list.sort((a,b)=>a.schedule.at-b.schedule.at);
+    if(list.length)await LN.schedule({notifications:list.slice(0,60)});
+  }catch(e){}
+}
+if(LN){
+  $('#notif').hidden=false;$('#nh').value=String(hour);
+  $('#nh').addEventListener('change',()=>{hour=+$('#nh').value;try{localStorage.setItem(SK,JSON.stringify({hour}))}catch(e){}reschedule()});
+  $('#non').addEventListener('click',askPermission);
+  $('#ntest').addEventListener('click',async()=>{try{await LN.schedule({notifications:[{id:1,title:'FreshAlert werkt!',body:'Zo ziet een melding eruit wanneer een product bijna vervalt.',schedule:{at:new Date(Date.now()+5000),allowWhileIdle:true}}]});toast('Test-melding komt over 5 seconden.')}catch(e){toast('Test-melding lukte niet.')}});
+  nState().then(()=>{if(!granted&&!localStorage.getItem('freshalert-asked')){try{localStorage.setItem('freshalert-asked','1')}catch(e){}askPermission()}else reschedule()});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)nState().then(reschedule)});
+}
+lsLoad();render();$('#store').textContent='Opgeslagen op deze gsm';
+/* recolour at midnight / when coming back to the app */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+setInterval(render,60000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+FreshAlert – Android-app met meldingen
+======================================
+
+Deze map bevat alles om van FreshAlert een echte Android-app (APK) te maken.
+GitHub bouwt de APK gratis voor je. Je hoeft niets te installeren.
+
+1. Maak een gratis account op github.com (als je er nog geen hebt).
+2. Klik rechtsboven op + > New repository.
+   Naam: freshalert-android. Kies Public of Private. Klik op Create repository.
+3. Klik op "uploading an existing file".
+4. Open op je computer de uitgepakte map, selecteer ALLES wat erin staat
+   (Ctrl+A) en sleep het in het venster van GitHub. Klik op Commit changes.
+5. Controleer of de map .github zichtbaar is in je repository.
+   Zo niet: klik op Add file > Create new file, typ als naam
+   .github/workflows/build.yml en plak de inhoud van build-workflow.txt.
+   Klik op Commit changes.
+6. Ga naar het tabblad Actions. Het bouwen start vanzelf en duurt 5 à 10 minuten.
+   Start het niet vanzelf: klik links op "Android-app bouwen" en dan op "Run workflow".
+7. Is het bolletje groen, klik dan op de run en onderaan bij Artifacts op
+   FreshAlert-apk. Je krijgt een zip met FreshAlert.apk erin.
+8. Zet FreshAlert.apk op je gsm (bv. via Google Drive of WhatsApp naar jezelf),
+   tik erop en kies Installeren. Android vraagt om "installeren uit onbekende
+   bronnen" toe te staan: dat is normaal voor een app die niet uit de Play Store komt.
+9. Open de app en sta meldingen toe. Test met de knop "Test-melding over 5 seconden".
+
+Werkt het bouwen niet (rood kruisje bij Actions)? Open de run, klik op de rode stap
+en stuur een screenshot van de foutmelding.
