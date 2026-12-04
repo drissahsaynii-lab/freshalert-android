@@ -22,8 +22,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Android SDK klaarzetten
-        uses: android-actions/setup-android@v3
+      - name: Android-licenties accepteren
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Pakketten installeren
         run: npm ci
